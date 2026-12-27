@@ -1,0 +1,28 @@
+name: Update Gitty badge
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download badge
+        run: |
+          curl -fsSL --retry 3 --max-time 60 -o /tmp/badge.png https://gitty-code.com/api/badge/yukih123.png
+          file --mime-type /tmp/badge.png | grep -q 'image/png'
+          mv /tmp/badge.png gitty-badge.png
+      - name: Commit if changed
+        run: |
+          git add gitty-badge.png
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Gitty badge"
+          git push
